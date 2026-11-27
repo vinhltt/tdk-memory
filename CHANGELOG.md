@@ -4,6 +4,11 @@ All notable changes to this plugin will be documented in this file.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), Semver.
 
+## [4.5.1] - 2026-11-27
+
+### Fixed
+- A preconfirmed block domain whose overview exists but that the Domain Map does not list, such as an overview an interrupted run left behind, is now indexed on the next run: its overview stays byte-identical and it gets its Domain Map row, Files by Domain section, canvas node, and manifest receipt, still with `Result: already present <domain>`. Before, it stayed unindexed on every rerun, because the root was `ready` with no domains and the domain counted as present. On the re-run path the Domain Map row of such a domain takes its scope summary from the overview's Description paragraph, and `{N}` in `memory-index.md: {N} rows added` counts every row added.
+
 ## [4.5.0] - 2026-11-27
 
 ### Added

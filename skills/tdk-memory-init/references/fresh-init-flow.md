@@ -71,12 +71,15 @@ and `memory.yaml`.
 A block domain is present when `domains/{domain}/domain-overview.md` exists or the
 `resolve` JSON lists it in `domains` (names joined by `, `; `none` and `unknown`
 list nothing). On either path it ends with `Result: already present <domain>` and
-writes nothing; on the fresh path Steps 6, 6.5 and 7 still list it. Check each block
+writes nothing for its overview. A present domain that the `resolve` JSON does not
+list is unindexed, such as an overview an interrupted run left behind: its overview
+stays byte-identical, but the index steps still list it (Steps 6, 6.5 and 7 on the
+fresh path, the re-run steps on the re-run path). Check each block
 in this order and stop at the first match: present, path check, redaction.
 
 Run the path check and redaction below for every block before the first write after
-Step 1. When no block domain is left to write (each is present or has an error),
-write nothing after Step 1: no overview, index, canvas or `memory.yaml` change.
+Step 1. When no block domain is left to write or index (each is listed by the
+`resolve` JSON or has an error), write nothing after Step 1: no overview, index, canvas or `memory.yaml` change.
 Print the Result lines only.
 
 ### Behaviour on the fresh path

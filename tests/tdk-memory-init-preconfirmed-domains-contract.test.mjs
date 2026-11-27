@@ -218,7 +218,10 @@ describe('tdk-memory-init preconfirmed domain mode', () => {
     assert.match(modeSection, /present when `domains\/\{domain\}\/domain-overview\.md` exists or the\s+`resolve` JSON lists it in `domains`/);
     // Nothing is written after Step 1 unless at least one block domain is written.
     assert.match(modeSection, /Run the path check and redaction below for every block before the first write after\s+Step 1/);
-    assert.match(modeSection, /When no block domain is left to write \(each is present or has an error\),\s+write nothing after Step 1/);
+    assert.match(modeSection, /When no block domain is left to write or index \(each is listed by the\s+`resolve` JSON or has an error\), write nothing after Step 1/);
+    // An overview left without a Domain Map row is indexed, never rewritten.
+    assert.match(modeSection, /A present domain that the `resolve` JSON does not\s+list is unindexed/);
+    assert.match(modeSection, /its overview\s+stays byte-identical, but the index steps still list it/);
   });
 
   test('the re-run path only adds index rows and keeps every other line', () => {
@@ -228,11 +231,14 @@ describe('tdk-memory-init preconfirmed domain mode', () => {
     assert.match(rerunSection, /except the\s+`Binding coverage:` line/);
     assert.match(rerunSection, /Recount both\s+`Binding coverage:` numbers from the\s+filesystem/);
     assert.match(rerunSection, /Result: already present <domain>` and writes nothing/);
-    assert.match(rerunSection, /when every block domain is present or has an error,\s+skip Steps 2–5 and the canvas/);
+    assert.match(rerunSection, /when every block domain is listed by the `resolve`\s+JSON or has an error, skip Steps 2–5 and the canvas/);
+    assert.match(rerunSection, /Append one Domain Map row per new or unindexed domain/);
+    assert.match(rerunSection, /for an\s+unindexed domain, of its overview's Description paragraph/);
+    assert.match(rerunSection, /an\s+unindexed one still gets its index row and section in Step 4, its canvas node\s+and its Step 5 receipt/);
     assert.match(rerunSection, /regenerate `memory-map\.canvas` with the fresh path's\s+Step 6\.5 from every domain under `domains\/` that has a `domain-overview\.md`/);
     assert.match(rerunSection, /The node order \(`index` in Step 6\.5\) is the Domain Map order of the updated\s+`memory-index\.md`/);
     assert.match(rerunSection, /records the regenerated `memory-map\.canvas`\s+receipt/);
-    assert.match(rerunSection, /`memory-index\.md: \{N\} rows added` instead of\s+`regenerated`, where `\{N\}` is the number of domains written/);
+    assert.match(rerunSection, /`memory-index\.md: \{N\} rows added` instead of\s+`regenerated`, where `\{N\}` is the\s+number of rows added/);
     assert.match(rerunSection, /memory-map\.canvas receipt recorded/);
     assert.match(rerunSection, /check that `memory-index\.md` has both\s+`## Domain Map` and `## Files by Domain`; otherwise end with\s+`Result: error: memory-index-sections-missing` and write nothing/);
     // The interactive re-run still rebuilds the whole index.
@@ -241,7 +247,7 @@ describe('tdk-memory-init preconfirmed domain mode', () => {
 
   test('block fields replace the skipped extraction and evidence is redacted', () => {
     assert.match(modeSection, /`\{scope-summary-from-step-3\}` is the first sentence of `evidence`,\s+cut to 120 characters/);
-    assert.match(rerunSection, /`\{scope-summary-from-step-1\}` as the first sentence of\s+`evidence` cut to 120\s+characters/);
+    assert.match(rerunSection, /`\{scope-summary-from-step-1\}` as the first sentence of `evidence` \(for an\s+unindexed domain, of its overview's Description paragraph\) cut to 120\s+characters/);
     assert.match(modeSection, /"content extracted in Step 3" is the block's `evidence` and\s+`sourceFiles`/);
     assert.match(modeSection, /report `extracted via preconfirmed block`/);
     assert.match(modeSection, /evidence\s+snippet redaction in `references\/domain-extraction-and-confirmation\.md`/);
@@ -285,6 +291,13 @@ describe('tdk-memory-init preconfirmed domain mode', () => {
     assert.match(modeSection, /NOT\s+the `===TDK-MEMORY-CONTROL===` header/);
     assert.match(skill, /nor the `===TDK-MEMORY-CANDIDATE===` block of `tdk-memory-update`/);
     assert.doesNotMatch(agent, /TDK-MEMORY-DOMAIN/);
+  });
+
+  test('release 4.5.1 indexes an overview an interrupted run left behind', () => {
+    const changelog = read(PLUGIN_ROOT, 'CHANGELOG.md');
+    const release = /## \[4\.5\.1\][\s\S]*?(?=\n## \[)/.exec(changelog);
+    assert.ok(release, '4.5.1 section');
+    assert.match(release[0], /### Fixed[\s\S]*Domain Map/);
   });
 
   test('release 4.5.0 documents the mode', () => {
